@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>개인정보처리방침 | 오늘의 부처님 말씀 (Budda2You)</title>
+    <style>
+      :root {
+        --bg: #f6f1e6;
+        --card: #fffdf8;
+        --gold: #b8872d;
+        --jade: #296254;
+        --text: #251e18;
+        --sub: #5c5146;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 24px 16px 48px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.72;
+      }
+      .wrap {
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--card);
+        border: 1px solid rgba(184, 135, 45, 0.35);
+        border-radius: 18px;
+        padding: 28px 24px;
+      }
+      h1 { margin: 0 0 8px; font-size: 24px; color: var(--jade); }
+      .meta { font-size: 13px; color: var(--sub); margin-bottom: 24px; }
+      h2 { font-size: 17px; color: var(--jade); margin: 24px 0 8px; padding-left: 10px; border-left: 3px solid var(--gold); }
+      p, li { font-size: 14.5px; color: var(--sub); }
+      ul { padding-left: 20px; }
+      hr { border: none; border-top: 1px solid rgba(184, 135, 45, 0.25); margin: 30px 0; }
+      a { color: var(--jade); }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>개인정보처리방침 (Privacy Policy)</h1>
+      <div class="meta">앱 이름: 오늘의 부처님 말씀 (Budda2You) · 시행일: 2026-12-22</div>
+
+      <h2>1. 수집 및 처리하는 정보</h2>
+      <p>
+        「오늘의 부처님 말씀」(이하 "앱")은 이용자의 개인정보를 최우선으로 보호하며,
+        별도의 회원가입이나 서버 저장 없이 모든 핵심 분석을 이용자의 기기 내에서만 처리합니다.
+      </p>
+      <ul>
+        <li><strong>카메라 영상 및 사진 (얼굴 스캔 기능)</strong>: 이용자가 얼굴 스캔 또는 사진 업로드를 선택한 경우에만 기기 내부 AI 엔진(MediaPipe)을 통해 실시간으로 표정·안색 지표를 계산합니다. <strong>카메라 영상, 얼굴 사진, 생체 데이터는 외부 서버로 전송되거나 저장되지 않으며</strong>, 분석 직후 메모리에서 즉시 폐기됩니다.</li>
+        <li><strong>성명, 성별, 생년월일 및 공덕 수행 기록</strong>: 오늘의 말씀 매칭과 염주·연꽃 수행 스트릭 유지를 위해 이용자 기기의 로컬 저장소(localStorage)에만 보관되며, 개발자 서버로 전송되지 않습니다.</li>
+        <li><strong>선택 기능 (외부 AI API 키)</strong>: 이용자가 설정 화면에서 본인의 Google Gemini API 키를 직접 입력한 경우에 한해, 사진이 제외된 요약 수치와 말씀 생성 요청만 Google Gemini API로 전송될 수 있습니다.</li>
+      </ul>
+
+      <h2>2. 문의처</h2>
+      <p>
+        프로젝트 페이지: <a href="https://github.com/lucky7lee/budda2you">https://github.com/lucky7lee/budda2you</a>
+      </p>
+    </main>
+  </body>
+</html>
