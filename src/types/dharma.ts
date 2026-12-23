@@ -146,10 +146,19 @@ export interface BuddhistLucky {
   talismanSub: string;
 }
 
+export interface DharmaSajuSummary {
+  birthDayGanji: string;
+  birthElementLabel: string;
+  supportElementLabel: string;
+  sipshinName: string;
+  harmonyLabel: string;
+}
+
 export interface DharmaResultData {
   user: UserProfile;
   zodiac: string;
   age: number;
+  saju: DharmaSajuSummary;
   auraTitle: string;
   headline: string;
   subtitle: string;

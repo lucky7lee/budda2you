@@ -332,13 +332,13 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     tagDayPillar: (val) => val,
     tagElement: (val) => `${val} 기운`,
 
-    scriptureSectionTitle: '오늘의 부처님 말씀 (법구) & 한 줄 화두',
+    scriptureSectionTitle: '오늘의 부처님 말씀',
     modernNoteLabel: '현대어 한 줄 해설',
     hwaduLabel: '오늘의 한 줄 화두',
 
     scoreUnit: (score) => `${score}점`,
-    threePoisonSectionTitle: '오늘 경계할 번뇌 (삼독심 점검)',
-    threePoisonCautionLevel: '마음 주의 지수',
+    threePoisonSectionTitle: '경계할 번뇌 · 삼독심',
+    threePoisonCautionLevel: '주의 지수',
     threePoisonTipLabel: '마음 다스림 팁',
 
     luckySectionTitle: '불교 감성 행운 요소 & 디지털 부적',
@@ -374,7 +374,7 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     breathExhale: '어깨 힘을 풀고 길게 내쉬세요 (6초)',
     prayerLabel: '오늘의 짧은 발원문',
 
-    btnExtraDharma: '더 깊은 수행 가이드 & 시간대별 흐름 보기',
+    btnExtraDharma: '더 깊은 수행 가이드 · 시간대별 흐름 보기',
     btnExtraDharmaSub: '부위별 마음 기운 · 시간대별 흐름 · 일상 3가지 수행 · 사찰 공양 추천',
     extraHeaderTitle: '심층 마음 수행 리포트',
     extraHeaderSub: '오늘 하루를 더욱 맑고 지혜롭게 보내는 세부 안내',
@@ -508,8 +508,8 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     hwaduLabel: 'Today’s One-Line Question (Hwadu)',
 
     scoreUnit: (score) => `${score} pts`,
-    threePoisonSectionTitle: 'Mindful Guard: The Three Poisons',
-    threePoisonCautionLevel: 'Awareness Level',
+    threePoisonSectionTitle: 'Guard the Three Poisons',
+    threePoisonCautionLevel: 'Level',
     threePoisonTipLabel: 'Gentle Practice Tip',
 
     luckySectionTitle: 'Buddhist Symbols & Blessing Card',

@@ -261,9 +261,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'minmax(92px, 114px) minmax(78px, 90px) minmax(72px, 84px)',
+              gridTemplateColumns: '1.35fr 1fr 1fr',
               gap: 8,
-              maxWidth: '100%',
+              width: '100%',
             }}
           >
             <select

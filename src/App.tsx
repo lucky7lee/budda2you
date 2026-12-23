@@ -133,7 +133,8 @@ export default function App() {
         result.metrics,
         nextMyeongri,
         result.scanMode,
-        nextLang
+        nextLang,
+        false
       );
       setResult(regenerated);
     }

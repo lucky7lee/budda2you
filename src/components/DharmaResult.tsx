@@ -308,7 +308,7 @@ export const DharmaResult: React.FC<DharmaResultProps> = ({
             style={{
               fontFamily: 'var(--font-serif)',
               fontSize: `calc(${lang === 'ko' ? 20 : 18.5}px * var(--fortune-font-scale, 1))`,
-              lineHeight: 1.42,
+              lineHeight: 1.44,
               color: 'var(--text-primary)',
               margin: 0,
               wordBreak: 'keep-all',
@@ -316,6 +316,12 @@ export const DharmaResult: React.FC<DharmaResultProps> = ({
           >
             {result.headline}
           </h1>
+          <div className="saju-harmony-chip">
+            <span>☯</span>
+            <span>
+              {result.saju.harmonyLabel} · {result.saju.sipshinName}
+            </span>
+          </div>
         </div>
 
         {/* 내면의 상태 바 (예: 평온함 75% · 조급함 25%) */}
