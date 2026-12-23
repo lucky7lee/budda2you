@@ -61,6 +61,8 @@ export type FrontalReasonCode =
   | 'ok';
 
 export interface UITranslations {
+  appBrandName: string;
+  appTagline: string;
   appTitle: string;
   appShortTitle: string;
   settingsAria: string;
@@ -236,8 +238,10 @@ export interface UITranslations {
 
 export const UI_TEXT: Record<LanguageCode, UITranslations> = {
   ko: {
-    appTitle: '오늘의 부처님 말씀',
-    appShortTitle: '마음의 거울',
+    appBrandName: '데이붓다2U',
+    appTagline: '오늘 부처님 말씀',
+    appTitle: '데이붓다2U · 오늘 부처님 말씀',
+    appShortTitle: '데이붓다2U',
     settingsAria: '설정 열기',
     languageAria: '언어 선택',
 
@@ -405,8 +409,10 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
   },
 
   en: {
-    appTitle: 'Daily Buddha’s Word',
-    appShortTitle: 'Mirror of Mind',
+    appBrandName: 'DayBuddha2U',
+    appTagline: 'Today’s Buddha Word',
+    appTitle: 'DayBuddha2U · Today’s Buddha Word',
+    appShortTitle: 'DayBuddha2U',
     settingsAria: 'Open settings',
     languageAria: 'Select language',
 
@@ -574,8 +580,10 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
   },
 
   es: {
-    appTitle: 'Palabra Diaria de Buda',
-    appShortTitle: 'Espejo del Corazón',
+    appBrandName: 'DayBuddha2U',
+    appTagline: 'Palabra de Buda Hoy',
+    appTitle: 'DayBuddha2U · Palabra de Buda Hoy',
+    appShortTitle: 'DayBuddha2U',
     settingsAria: 'Abrir ajustes',
     languageAria: 'Seleccionar idioma',
 
@@ -743,8 +751,10 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
   },
 
   fr: {
-    appTitle: 'Parole du Bouddha',
-    appShortTitle: 'Miroir du Cœur',
+    appBrandName: 'DayBuddha2U',
+    appTagline: 'Parole du Bouddha du Jour',
+    appTitle: 'DayBuddha2U · Parole du Bouddha du Jour',
+    appShortTitle: 'DayBuddha2U',
     settingsAria: 'Paramètres',
     languageAria: 'Choisir la langue',
 
@@ -912,8 +922,10 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
   },
 
   ru: {
-    appTitle: 'Слово Будды на сегодня',
-    appShortTitle: 'Зеркало Ума',
+    appBrandName: 'DayBuddha2U',
+    appTagline: 'Слово Будды на сегодня',
+    appTitle: 'DayBuddha2U · Слово Будды на сегодня',
+    appShortTitle: 'DayBuddha2U',
     settingsAria: 'Настройки',
     languageAria: 'Выбор языка',
 

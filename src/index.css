@@ -193,7 +193,7 @@ body {
     gap: 5px;
   }
   .brand-pill {
-    font-size: 13.5px;
+    font-size: 12.5px;
     gap: 4px;
   }
   .lang-btn {
@@ -396,13 +396,34 @@ body {
 
 .hero-title {
   font-family: var(--font-serif);
-  font-size: 29px;
+  font-size: 30px;
   font-weight: 700;
-  line-height: 1.32;
+  line-height: 1.24;
   letter-spacing: 0.03em;
   text-align: center;
-  margin: 4px 0 6px;
+  margin: 2px 0 3px;
   color: var(--jade-deep);
+}
+
+.hero-tagline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 10px;
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold-deep);
+}
+
+.hero-tagline-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold-bright);
+  flex-shrink: 0;
 }
 
 .hero-sub {

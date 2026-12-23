@@ -148,9 +148,14 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <LotusEmblem size={44} />
         </div>
 
-        <h1 className="hero-title" style={{ fontSize: lang === 'ko' ? 29 : 25, margin: '2px 0 8px' }}>
-          {t.appTitle}
+        <h1 className="hero-title" style={{ fontSize: lang === 'ko' ? 30 : 27, margin: '2px 0 3px' }}>
+          {t.appBrandName}
         </h1>
+        <p className="hero-tagline">
+          <span className="hero-tagline-dot" aria-hidden="true" />
+          <span>{t.appTagline}</span>
+          <span className="hero-tagline-dot" aria-hidden="true" />
+        </p>
         <p className="hero-sub">
           {t.heroSubLine1}
           <br />
