@@ -234,6 +234,38 @@ export interface UITranslations {
   geminiKeyLabel: string;
   geminiModelLabel: string;
   saveSettingsBtn: string;
+
+  // 4-Tab Sanctuary Navigation & Dashboard
+  tabHome: string;
+  tabScan: string;
+  tabPractice: string;
+  tabCalendar: string;
+  homeDailyVerseLabel: string;
+  homeMalaTileTitle: string;
+  homeLunarTileTitle: string;
+  homeProfileTitle: string;
+  homeProfileEdit: string;
+  homeProfileDone: string;
+  homeProfileUnset: string;
+  homeStartSectionTitle: string;
+  homeCameraCardSub: string;
+  homeSoundBarTitle: string;
+
+  // Practice Hub (108 Mala + Meditation)
+  practiceHubTitle: string;
+  practiceHubSub: string;
+  malaRollBtn: string;
+  malaTapHint: string;
+  practiceGardenTitle: string;
+
+  // Calendar Hub (Lunar Observances + Random Dharma Draw)
+  calendarHubTitle: string;
+  calendarHubSub: string;
+  calendarTodayLabel: string;
+  calendarUpcomingTitle: string;
+  calendarDrawTitle: string;
+  calendarDrawBtn: string;
+  calendarDrawAgainBtn: string;
 }
 
 export const UI_TEXT: Record<LanguageCode, UITranslations> = {
@@ -406,6 +438,35 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     geminiKeyLabel: 'Gemini API Key',
     geminiModelLabel: '모델 이름',
     saveSettingsBtn: '설정 저장',
+
+    tabHome: '법당',
+    tabScan: '마음거울',
+    tabPractice: '수행',
+    tabCalendar: '절기',
+    homeDailyVerseLabel: '오늘 산사의 한 줄 법구',
+    homeMalaTileTitle: '나의 염주 · 연꽃',
+    homeLunarTileTitle: '음력 · 불교 재일',
+    homeProfileTitle: '나의 수행 프로필',
+    homeProfileEdit: '수정',
+    homeProfileDone: '완료',
+    homeProfileUnset: '이름과 생년월일을 입력하면 사주·안색 맞춤 말씀을 드립니다',
+    homeStartSectionTitle: '오늘의 마음 거울 비추기',
+    homeCameraCardSub: '5초 정면 스캔 · 안색·사주 맞춤 법구와 화두',
+    homeSoundBarTitle: '잠시 마음 내려놓기',
+
+    practiceHubTitle: '108 염주 & 고요 명상실',
+    practiceHubSub: '하루에 염주 한 알을 굴리며 호흡을 가다듬어 보세요',
+    malaRollBtn: '염주 1알 굴리기',
+    malaTapHint: '원을 가볍게 누르면 목탁 소리와 함께 염주 알이 올라갑니다',
+    practiceGardenTitle: '나의 마음 연못 (연꽃 성장)',
+
+    calendarHubTitle: '음력 절기 & 오늘의 화두 뽑기',
+    calendarHubSub: '초하루·보름·주요 불교 재일과 한 줄 경전 말씀을 만나세요',
+    calendarTodayLabel: '오늘의 음력',
+    calendarUpcomingTitle: '주요 불교 재일 안내',
+    calendarDrawTitle: '마음이 머무는 한 줄 법구 뽑기',
+    calendarDrawBtn: '오늘의 법구 한 편 뽑기',
+    calendarDrawAgainBtn: '다른 법구 뽑아보기',
   },
 
   en: {
@@ -577,6 +638,35 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     geminiKeyLabel: 'Gemini API Key',
     geminiModelLabel: 'Model Name',
     saveSettingsBtn: 'Save Settings',
+
+    tabHome: 'Sanctuary',
+    tabScan: 'Mirror',
+    tabPractice: 'Practice',
+    tabCalendar: 'Lunar',
+    homeDailyVerseLabel: 'Daily Temple Verse',
+    homeMalaTileTitle: 'Mala & Lotus',
+    homeLunarTileTitle: 'Lunar & Rhythm',
+    homeProfileTitle: 'Practitioner Profile',
+    homeProfileEdit: 'Edit',
+    homeProfileDone: 'Done',
+    homeProfileUnset: 'Enter your name & birth date for personalized Saju & Dharma guidance',
+    homeStartSectionTitle: 'Begin Mind Mirror',
+    homeCameraCardSub: '5s calm scan · Tailored verse, aura & Saju harmony',
+    homeSoundBarTitle: 'Instant Temple Chimes',
+
+    practiceHubTitle: '108 Mala & Meditation Studio',
+    practiceHubSub: 'Roll a bead with a gentle breath whenever you need calm',
+    malaRollBtn: 'Roll 1 Mala Bead',
+    malaTapHint: 'Tap the circle for a gentle wooden moktak chime',
+    practiceGardenTitle: 'Lotus Pond Progress',
+
+    calendarHubTitle: 'Lunar Observances & Dharma Draw',
+    calendarHubSub: 'Monthly Buddhist lunar days & a quiet contemplation draw',
+    calendarTodayLabel: 'Today’s Lunar Date',
+    calendarUpcomingTitle: 'Key Buddhist Lunar Days',
+    calendarDrawTitle: 'Draw a Quiet Dharma Verse',
+    calendarDrawBtn: 'Draw Today’s Verse',
+    calendarDrawAgainBtn: 'Draw Another Verse',
   },
 
   es: {
@@ -748,6 +838,35 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     geminiKeyLabel: 'Clave API de Gemini',
     geminiModelLabel: 'Modelo',
     saveSettingsBtn: 'Guardar',
+
+    tabHome: 'Templo',
+    tabScan: 'Espejo',
+    tabPractice: 'Práctica',
+    tabCalendar: 'Lunar',
+    homeDailyVerseLabel: 'Verso del Día',
+    homeMalaTileTitle: 'Mala y Loto',
+    homeLunarTileTitle: 'Calendario Lunar',
+    homeProfileTitle: 'Tu Perfil',
+    homeProfileEdit: 'Editar',
+    homeProfileDone: 'Listo',
+    homeProfileUnset: 'Ingresa tu nombre y nacimiento para recibir tu guía',
+    homeStartSectionTitle: 'Iniciar Espejo Mental',
+    homeCameraCardSub: 'Escaneo de 5s · Verso y armonía personalizada',
+    homeSoundBarTitle: 'Sonidos del Templo',
+
+    practiceHubTitle: 'Mala 108 y Meditación',
+    practiceHubSub: 'Gira una cuenta con una respiración serena',
+    malaRollBtn: 'Girar 1 Cuenta',
+    malaTapHint: 'Toca el círculo para escuchar el moktak',
+    practiceGardenTitle: 'Tu Jardín de Loto',
+
+    calendarHubTitle: 'Calendario Lunar y Verso',
+    calendarHubSub: 'Fechas budistas lunares y lectura contemplativa',
+    calendarTodayLabel: 'Fecha Lunar de Hoy',
+    calendarUpcomingTitle: 'Fechas Budistas Mensuales',
+    calendarDrawTitle: 'Sacar un Verso de Calma',
+    calendarDrawBtn: 'Sacar Verso',
+    calendarDrawAgainBtn: 'Sacar Otro Verso',
   },
 
   fr: {
@@ -919,6 +1038,35 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     geminiKeyLabel: 'Clé API Gemini',
     geminiModelLabel: 'Modèle',
     saveSettingsBtn: 'Enregistrer',
+
+    tabHome: 'Temple',
+    tabScan: 'Miroir',
+    tabPractice: 'Pratique',
+    tabCalendar: 'Lunaire',
+    homeDailyVerseLabel: 'Parole du Matin',
+    homeMalaTileTitle: 'Mala & Lotus',
+    homeLunarTileTitle: 'Cycle Lunaire',
+    homeProfileTitle: 'Votre Profil',
+    homeProfileEdit: 'Modifier',
+    homeProfileDone: 'Valider',
+    homeProfileUnset: 'Indiquez votre prénom et date de naissance pour votre lecture',
+    homeStartSectionTitle: 'Ouvrir le Miroir',
+    homeCameraCardSub: 'Scan calme de 5s · Sutra & harmonie du jour',
+    homeSoundBarTitle: 'Sons du Temple',
+
+    practiceHubTitle: 'Mala 108 & Méditation',
+    practiceHubSub: 'Faites glisser une perle au rythme de votre souffle',
+    malaRollBtn: 'Avancer 1 Perle',
+    malaTapHint: 'Touchez le cercle pour un tintement de moktak',
+    practiceGardenTitle: 'Votre Jardin de Lotus',
+
+    calendarHubTitle: 'Calendrier Lunaire & Sutra',
+    calendarHubSub: 'Jours lunaires bouddhistes et tirage contemplatif',
+    calendarTodayLabel: 'Date Lunaire',
+    calendarUpcomingTitle: 'Repères Lunaires Bouddhistes',
+    calendarDrawTitle: 'Tirer une Parole Sereine',
+    calendarDrawBtn: 'Tirer une Parole',
+    calendarDrawAgainBtn: 'Autre Parole',
   },
 
   ru: {
@@ -1090,6 +1238,35 @@ export const UI_TEXT: Record<LanguageCode, UITranslations> = {
     geminiKeyLabel: 'Gemini API Key',
     geminiModelLabel: 'Модель',
     saveSettingsBtn: 'Сохранить',
+
+    tabHome: 'Храм',
+    tabScan: 'Зеркало',
+    tabPractice: 'Практика',
+    tabCalendar: 'Лунный',
+    homeDailyVerseLabel: 'Строка дня',
+    homeMalaTileTitle: 'Чётки и Лотос',
+    homeLunarTileTitle: 'Лунный ритм',
+    homeProfileTitle: 'Ваш профиль',
+    homeProfileEdit: 'Изменить',
+    homeProfileDone: 'Готово',
+    homeProfileUnset: 'Укажите имя и дату рождения для личного наставления',
+    homeStartSectionTitle: 'Открыть Зеркало Ума',
+    homeCameraCardSub: 'Спокойный скан 5с · Слово Будды и гармония дня',
+    homeSoundBarTitle: 'Звуки храма',
+
+    practiceHubTitle: 'Чётки 108 и Медитация',
+    practiceHubSub: 'Перебирайте бусину чёток в ритме спокойного дыхания',
+    malaRollBtn: 'Сдвинуть бусину',
+    malaTapHint: 'Коснитесь круга для мягкого звука моктака',
+    practiceGardenTitle: 'Сад Лотоса',
+
+    calendarHubTitle: 'Лунный календарь и Слово',
+    calendarHubSub: 'Буддийские лунные дни и случайное наставление',
+    calendarTodayLabel: 'Лунная дата сегодня',
+    calendarUpcomingTitle: 'Важные лунные дни',
+    calendarDrawTitle: 'Вытянуть мудрую строку',
+    calendarDrawBtn: 'Получить строку',
+    calendarDrawAgainBtn: 'Другая строка',
   },
 };
 

@@ -5,7 +5,7 @@ interface LotusEmblemProps {
   className?: string;
 }
 
-export const LotusEmblem: React.FC<LotusEmblemProps> = ({ size = 22, className }) => (
+export const LotusEmblem: React.FC<LotusEmblemProps> = ({ size = 24, className }) => (
   <svg
     width={size}
     height={size}
@@ -15,42 +15,31 @@ export const LotusEmblem: React.FC<LotusEmblemProps> = ({ size = 22, className }
     className={className}
     aria-hidden="true"
   >
+    <circle cx="32" cy="32" r="28" fill="#1a3d33" stroke="#e09b32" strokeWidth="2.2" />
     <path
-      d="M11 43 C17 37 26 39 31 45 C23 48 15 47 11 43 Z"
-      fill="#2d6a5b"
-      opacity="0.88"
+      d="M32 45 C21 42 15 33 17 22 C24 26 29 34 32 45 Z"
+      fill="#d87555"
+      opacity="0.92"
     />
     <path
-      d="M53 43 C47 37 38 39 33 45 C41 48 49 47 53 43 Z"
-      fill="#2d6a5b"
-      opacity="0.88"
+      d="M32 45 C43 42 49 33 47 22 C40 26 35 34 32 45 Z"
+      fill="#d87555"
+      opacity="0.92"
     />
     <path
-      d="M32 45 C21 42 14 33 16 21 C24 25 29 33 32 45 Z"
-      fill="#c96f5b"
-      opacity="0.82"
+      d="M32 46 C25 39 23 28 26 16 C30 22 32 34 32 46 Z"
+      fill="#ebb14d"
     />
     <path
-      d="M32 45 C43 42 50 33 48 21 C40 25 35 33 32 45 Z"
-      fill="#c96f5b"
-      opacity="0.82"
+      d="M32 46 C39 39 41 28 38 16 C34 22 32 34 32 46 Z"
+      fill="#ebb14d"
     />
     <path
-      d="M32 46 C25 39 22 28 25 16 C30 22 32 34 32 46 Z"
-      fill="#c9963b"
-      opacity="0.9"
+      d="M32 11 C38 21 38 35 32 46 C26 35 26 21 32 11 Z"
+      fill="#fffdf7"
+      stroke="#e09b32"
+      strokeWidth="1.8"
     />
-    <path
-      d="M32 46 C39 39 42 28 39 16 C34 22 32 34 32 46 Z"
-      fill="#c9963b"
-      opacity="0.9"
-    />
-    <path
-      d="M32 10 C38 20 38 35 32 46 C26 35 26 20 32 10 Z"
-      fill="#fffaf0"
-      stroke="#b58126"
-      strokeWidth="2.2"
-    />
-    <circle cx="32" cy="29" r="2.8" fill="#b58126" />
+    <circle cx="32" cy="29" r="2.6" fill="#d4821a" />
   </svg>
 );

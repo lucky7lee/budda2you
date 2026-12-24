@@ -1,40 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="72%">
-      <stop offset="0%" stop-color="#fffdf8"/>
-      <stop offset="100%" stop-color="#ede4d2"/>
+    <radialGradient id="bg" cx="50%" cy="42%" r="72%">
+      <stop offset="0%" stop-color="#27584a"/>
+      <stop offset="65%" stop-color="#1a3d33"/>
+      <stop offset="100%" stop-color="#112821"/>
     </radialGradient>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#d4a243"/>
-      <stop offset="50%" stop-color="#b58126"/>
-      <stop offset="100%" stop-color="#875d16"/>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f6c768" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f6c768" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="saffron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbd685"/>
+      <stop offset="50%" stop-color="#e09b32"/>
+      <stop offset="100%" stop-color="#b86d14"/>
     </linearGradient>
-    <linearGradient id="jade" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#3c8270"/>
-      <stop offset="100%" stop-color="#225548"/>
-    </linearGradient>
-    <linearGradient id="lotus" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#e3927f"/>
-      <stop offset="100%" stop-color="#b8533f"/>
+    <linearGradient id="terracotta" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e59578"/>
+      <stop offset="100%" stop-color="#c65d3b"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#gold)" stroke-width="5" stroke-dasharray="10 10" opacity="0.55"/>
-  <circle cx="256" cy="256" r="168" fill="none" stroke="url(#gold)" stroke-width="3.5" opacity="0.85"/>
-  <!-- Outer jade leaves -->
-  <path d="M132 316 C164 282 214 294 246 332 C202 346 154 344 132 316 Z" fill="url(#jade)" opacity="0.88"/>
-  <path d="M380 316 C348 282 298 294 266 332 C310 346 358 344 380 316 Z" fill="url(#jade)" opacity="0.88"/>
-  <!-- Lotus side petals -->
-  <path d="M256 334 C194 316 150 264 160 198 C206 218 242 268 256 334 Z" fill="url(#lotus)" opacity="0.82"/>
-  <path d="M256 334 C318 316 362 264 352 198 C306 218 270 268 256 334 Z" fill="url(#lotus)" opacity="0.82"/>
-  <!-- Lotus inner petals -->
-  <path d="M256 336 C214 296 196 232 216 164 C244 202 256 266 256 336 Z" fill="url(#gold)" opacity="0.88"/>
-  <path d="M256 336 C298 296 316 232 296 164 C268 202 256 266 256 336 Z" fill="url(#gold)" opacity="0.88"/>
-  <!-- Center lotus petal -->
-  <path d="M256 126 C294 186 296 276 256 340 C216 276 218 186 256 126 Z" fill="#fffaf0" stroke="url(#gold)" stroke-width="6"/>
-  <!-- Halo jewel -->
-  <circle cx="256" cy="236" r="14" fill="url(#gold)"/>
-  <circle cx="256" cy="366" r="6" fill="url(#gold)"/>
-  <circle cx="232" cy="364" r="4.5" fill="url(#jade)"/>
-  <circle cx="280" cy="364" r="4.5" fill="url(#jade)"/>
+  <circle cx="256" cy="248" r="190" fill="url(#halo)"/>
+  <circle cx="256" cy="256" r="168" fill="none" stroke="url(#saffron)" stroke-width="5" opacity="0.72"/>
+  <circle cx="256" cy="256" r="186" fill="none" stroke="url(#saffron)" stroke-width="2.5" stroke-dasharray="6 10" opacity="0.45"/>
+  <!-- Outer lotus petals -->
+  <path d="M256 346 C188 326 142 268 156 196 C206 218 242 272 256 346 Z" fill="url(#terracotta)" opacity="0.88"/>
+  <path d="M256 346 C324 326 370 268 356 196 C306 218 270 272 256 346 Z" fill="url(#terracotta)" opacity="0.88"/>
+  <!-- Inner golden petals -->
+  <path d="M256 348 C210 302 194 234 214 162 C244 204 256 272 256 348 Z" fill="url(#saffron)" opacity="0.94"/>
+  <path d="M256 348 C302 302 318 234 298 162 C268 204 256 272 256 348 Z" fill="url(#saffron)" opacity="0.94"/>
+  <!-- Center porcelain petal -->
+  <path d="M256 120 C296 186 298 282 256 352 C214 282 216 186 256 120 Z" fill="#fffdf7" stroke="url(#saffron)" stroke-width="5"/>
+  <!-- Radiant jewel & ripple -->
+  <circle cx="256" cy="236" r="13" fill="url(#saffron)"/>
+  <ellipse cx="256" cy="378" rx="88" ry="12" fill="none" stroke="url(#saffron)" stroke-width="3.5" opacity="0.55"/>
 </svg>

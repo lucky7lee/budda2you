@@ -1,14 +1,16 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useMemo } from 'react';
 import {
   Camera,
   ImagePlus,
   ShieldCheck,
   Calendar,
   User,
-  Users,
   BookOpen,
   AlertCircle,
   Moon,
+  ChevronRight,
+  Sparkles,
+  Volume2,
 } from 'lucide-react';
 import {
   LanguageCode,
@@ -17,8 +19,10 @@ import {
   PracticeProgress,
   UserProfile,
 } from '../types/dharma';
-import { UI_TEXT } from '../lib/i18n';
-import { LotusEmblem } from './LotusEmblem';
+import { UI_TEXT, localizeGender } from '../lib/i18n';
+import { getLotusStage } from '../lib/practiceStorage';
+import { KO_SCRIPTURE_BANK, I18N_SCRIPTURE_BANK } from '../lib/scriptureBank';
+import { playMoktak, playSingingBowl } from '../lib/soundEngine';
 
 interface LandingViewProps {
   lang: LanguageCode;
@@ -30,8 +34,11 @@ interface LandingViewProps {
   onStartCamera: () => void;
   onUploadPhoto: (file: File) => void;
   onNoScan: () => void;
+  onOpenPracticeTab: () => void;
+  onOpenCalendarTab: () => void;
   isPhotoAnalyzing: boolean;
   photoError: string | null;
+  forceExpandProfile?: boolean;
 }
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -48,17 +55,31 @@ export const LandingView: React.FC<LandingViewProps> = ({
   onStartCamera,
   onUploadPhoto,
   onNoScan,
+  onOpenPracticeTab,
+  onOpenCalendarTab,
   isPhotoAnalyzing,
   photoError,
+  forceExpandProfile = false,
 }) => {
   const t = UI_TEXT[lang];
   const fileInputRef = useRef<HTMLInputElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const profileSectionRef = useRef<HTMLDivElement>(null);
+
+  const isProfileComplete = Boolean(user.name.trim() && user.birthDate);
+  const [isEditingProfile, setIsEditingProfile] = useState<boolean>(!isProfileComplete);
   const [validationErrorKey, setValidationErrorKey] = useState<'name' | 'birth' | null>(null);
 
   const [selectedYear, setSelectedYear] = useState('');
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedDay, setSelectedDay] = useState('');
+
+  useEffect(() => {
+    if (forceExpandProfile) {
+      setIsEditingProfile(true);
+      profileSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [forceExpandProfile]);
 
   useEffect(() => {
     if (user.birthDate) {
@@ -77,13 +98,21 @@ export const LandingView: React.FC<LandingViewProps> = ({
       : 31;
   const days = Array.from({ length: maxDays }, (_, i) => i + 1);
 
+  // 오늘의 산사 한 줄 법구 프리뷰 (날짜별 자동 변경)
+  const dailyPreviewVerse = useMemo(() => {
+    const pool =
+      lang === 'ko'
+        ? [...KO_SCRIPTURE_BANK.serene, ...KO_SCRIPTURE_BANK.radiant]
+        : [...I18N_SCRIPTURE_BANK[lang].serene, ...I18N_SCRIPTURE_BANK[lang].radiant];
+    return pool[myeongri.daySeed % pool.length];
+  }, [lang, myeongri.daySeed]);
+
+  const lotus = getLotusStage(practice.totalBeads);
+  const lotusName = t.lotusStageNames[lotus.stage - 1] || t.lotusStageNames[0];
+
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setValidationErrorKey(null);
     onChangeUser({ ...user, name: e.target.value });
-  };
-
-  const handleGenderChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onChangeUser({ ...user, gender: e.target.value as '남성' | '여성' });
   };
 
   const handleBirthChange = (y: string, m: string, d: string) => {
@@ -108,15 +137,19 @@ export const LandingView: React.FC<LandingViewProps> = ({
 
   const validateAndProceed = (action: () => void) => {
     if (!user.name.trim()) {
+      setIsEditingProfile(true);
       setValidationErrorKey('name');
-      nameInputRef.current?.focus();
+      window.setTimeout(() => nameInputRef.current?.focus(), 60);
       return;
     }
     if (!selectedYear || !selectedMonth || !selectedDay || !user.birthDate) {
+      setIsEditingProfile(true);
       setValidationErrorKey('birth');
+      profileSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     setValidationErrorKey(null);
+    setIsEditingProfile(false);
     action();
   };
 
@@ -136,179 +169,288 @@ export const LandingView: React.FC<LandingViewProps> = ({
       : null;
 
   return (
-    <main className="landing-wrap" style={{ gap: 18 }}>
-      {/* 상단 양력/음력 날짜 및 불교 히어로 헤더 */}
-      <div style={{ textAlign: 'center', marginTop: 4 }}>
-        <div className="day-badge" style={{ marginBottom: 12 }}>
-          <Moon size={13} color="#b58126" style={{ flexShrink: 0 }} />
-          <span>{t.todayBadge(myeongri.dateText, lunar.lunarText)}</span>
+    <main className="sanctuary-home">
+      {/* 1. 산사 새벽 히어로 배너 (음력 날짜 + 오늘의 한 줄 법구) */}
+      <section className="dawn-hero-banner">
+        <div className="dawn-hero-glow" aria-hidden="true" />
+        <svg
+          className="dawn-hero-mountain"
+          viewBox="0 0 400 80"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 80 L0 52 Q65 24 135 46 T280 34 Q345 14 400 44 L400 80 Z"
+            fill="#ebb14d"
+          />
+          <path
+            d="M0 80 L0 64 Q100 38 200 58 T400 52 L400 80 Z"
+            fill="#ffffff"
+          />
+        </svg>
+
+        <div className="dawn-top-row">
+          <span className="dawn-date-chip">
+            <Moon size={12} color="#ebb14d" />
+            <span>
+              {myeongri.dateText} · {lunar.lunarText}
+            </span>
+          </span>
+          {lunar.specialDayName && (
+            <span className="dawn-holiday-chip">🪷 {lunar.specialDayName.split(' (')[0]}</span>
+          )}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 4 }}>
-          <LotusEmblem size={44} />
-        </div>
-
-        <h1 className="hero-title" style={{ fontSize: lang === 'ko' ? 30 : 27, margin: '2px 0 3px' }}>
-          {t.appBrandName}
-        </h1>
-        <p className="hero-tagline">
-          <span className="hero-tagline-dot" aria-hidden="true" />
-          <span>{t.appTagline}</span>
-          <span className="hero-tagline-dot" aria-hidden="true" />
-        </p>
-        <p className="hero-sub">
-          {t.heroSubLine1}
-          <br />
-          {t.heroSubLine2}
-        </p>
-
-        {lunar.specialDayName && (
-          <div className="practice-mini-pill" style={{ background: 'rgba(184, 83, 63, 0.1)', borderColor: 'rgba(184, 83, 63, 0.3)', color: '#8f3929' }}>
-            <span>🪷 {lunar.specialDayName}</span>
-          </div>
-        )}
-
-        {practice.totalBeads > 0 && (
-          <div>
-            <span className="practice-mini-pill">
-              📿 {t.practicePreviewBadge(practice.totalBeads, practice.currentStreak)}
+        <div style={{ position: 'relative', zIndex: 1 }}>
+          <span
+            style={{
+              fontSize: 11.2,
+              fontWeight: 700,
+              color: '#f2ca79',
+              letterSpacing: '0.03em',
+              display: 'block',
+              marginBottom: 4,
+            }}
+          >
+            {t.homeDailyVerseLabel}
+          </span>
+          <div className="dawn-quote-box">
+            <p
+              style={{
+                margin: 0,
+                fontFamily: 'var(--font-serif)',
+                fontSize: 14.5,
+                lineHeight: 1.6,
+                color: '#ffffff',
+                fontWeight: 700,
+              }}
+            >
+              “{dailyPreviewVerse.verse}”
+            </p>
+            <span
+              style={{
+                display: 'block',
+                marginTop: 6,
+                fontSize: 11,
+                color: '#d6e3dd',
+                opacity: 0.9,
+              }}
+            >
+              — {dailyPreviewVerse.source}
             </span>
           </div>
-        )}
-
-        <div className="lotus-divider" aria-hidden="true">
-          <LotusEmblem size={16} />
         </div>
-      </div>
+      </section>
 
-      {/* 정보 입력 및 스캔 시작 카드 (unse와 동일한 입력/스캔 작동 방식) */}
-      <div className="sanctuary-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) minmax(96px, 112px)',
-            gap: 8,
-          }}
-        >
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-            <label
+      {/* 2. 실시간 수행 위젯 2열 벤토 카드 (염주/연꽃 정원 · 음력/재일) */}
+      <section className="bento-grid-2">
+        <button type="button" className="bento-tile" onClick={onOpenPracticeTab}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <span className="bento-icon-circle" style={{ background: 'rgba(29, 71, 60, 0.1)', fontSize: 17 }}>
+              {lotus.emoji}
+            </span>
+            <ChevronRight size={15} color="#768881" />
+          </div>
+          <div>
+            <span style={{ fontSize: 11.2, color: 'var(--text-muted)', display: 'block' }}>
+              {t.homeMalaTileTitle}
+            </span>
+            <strong
               style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: 'var(--jade-deep)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
+                fontSize: 14.5,
+                color: 'var(--cypress-deep)',
+                fontFamily: 'var(--font-serif)',
+                display: 'block',
+                marginTop: 2,
               }}
             >
-              <User size={15} style={{ flexShrink: 0 }} />
-              <span>{t.nameLabel}</span>
-            </label>
-            <input
-              ref={nameInputRef}
-              type="text"
-              className="input-field"
-              placeholder={t.namePlaceholder}
-              value={user.name}
-              onChange={handleNameChange}
-              maxLength={24}
-            />
+              {t.meritBeadsStat(practice.totalBeads)}
+            </strong>
+            <span style={{ fontSize: 11, color: 'var(--saffron-deep)', fontWeight: 600 }}>
+              {lotusName} · {t.meritStreakStat(practice.currentStreak)}
+            </span>
           </div>
+        </button>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-            <label
+        <button type="button" className="bento-tile" onClick={onOpenCalendarTab}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+            <span className="bento-icon-circle" style={{ background: 'rgba(212, 130, 26, 0.14)' }}>
+              <Calendar size={17} color="#b86d14" />
+            </span>
+            <ChevronRight size={15} color="#768881" />
+          </div>
+          <div>
+            <span style={{ fontSize: 11.2, color: 'var(--text-muted)', display: 'block' }}>
+              {t.homeLunarTileTitle}
+            </span>
+            <strong
               style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: 'var(--jade-deep)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
+                fontSize: 14.5,
+                color: 'var(--cypress-deep)',
+                fontFamily: 'var(--font-serif)',
+                display: 'block',
+                marginTop: 2,
               }}
             >
-              <Users size={15} style={{ flexShrink: 0 }} />
-              <span>{t.genderLabel}</span>
-            </label>
-            <select
-              className="input-field birth-select"
-              value={user.gender || '남성'}
-              onChange={handleGenderChange}
-              aria-label={t.genderAria}
-              style={{ padding: '12px 24px 12px 10px', height: '100%' }}
-            >
-              <option value="남성">{t.genderMale}</option>
-              <option value="여성">{t.genderFemale}</option>
-            </select>
+              {lunar.lunarText}
+            </strong>
+            <span style={{ fontSize: 11, color: 'var(--terracotta)', fontWeight: 600 }}>
+              {lunar.upcomingEventName.split(' (')[0]} D-{lunar.upcomingEventDday}
+            </span>
           </div>
+        </button>
+      </section>
+
+      {/* 3. 접이식 컴팩트 수행자 프로필 바 */}
+      <section ref={profileSectionRef} className="profile-card">
+        <div className="profile-summary-row">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
+            <span
+              className="bento-icon-circle"
+              style={{ background: 'rgba(29, 71, 60, 0.09)', width: 32, height: 32 }}
+            >
+              <User size={15} color="#1d473c" />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block' }}>
+                {t.homeProfileTitle}
+              </span>
+              {isProfileComplete ? (
+                <strong
+                  style={{
+                    fontSize: 13.5,
+                    color: 'var(--text-primary)',
+                    display: 'block',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {user.name} · {localizeGender(user.gender, lang)} · {user.birthDate}
+                </strong>
+              ) : (
+                <span style={{ fontSize: 12, color: 'var(--saffron-deep)', fontWeight: 600 }}>
+                  {t.homeProfileUnset}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {isProfileComplete && (
+            <button
+              type="button"
+              className="profile-edit-btn"
+              onClick={() => setIsEditingProfile((prev) => !prev)}
+            >
+              {isEditingProfile ? t.homeProfileDone : t.homeProfileEdit}
+            </button>
+          )}
         </div>
 
-        {/* 생년월일 선택 (년, 월, 일) */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <label
-            style={{
-              fontSize: 13,
-              fontWeight: 600,
-              color: 'var(--jade-deep)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 6,
-            }}
-          >
-            <Calendar size={15} style={{ flexShrink: 0 }} />
-            <span>{t.birthDateLabel}</span>
-          </label>
-
+        {isEditingProfile && (
           <div
             style={{
-              display: 'grid',
-              gridTemplateColumns: '1.35fr 1fr 1fr',
-              gap: 8,
-              width: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 11,
+              paddingTop: 10,
+              borderTop: '1px solid var(--border-subtle)',
             }}
           >
-            <select
-              className="input-field birth-select"
-              value={selectedYear}
-              onChange={(e) => handleBirthChange(e.target.value, selectedMonth, selectedDay)}
-              aria-label={t.yearAria}
-            >
-              <option value="">{t.yearPlaceholder}</option>
-              {YEARS.map((y) => (
-                <option key={y} value={y}>
-                  {t.formatYearOption(y)}
-                </option>
-              ))}
-            </select>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--cypress-deep)' }}>
+                {t.nameLabel}
+              </label>
+              <input
+                ref={nameInputRef}
+                type="text"
+                className="input-field"
+                placeholder={t.namePlaceholder}
+                value={user.name}
+                onChange={handleNameChange}
+                maxLength={24}
+              />
+            </div>
 
-            <select
-              className="input-field birth-select"
-              value={selectedMonth}
-              onChange={(e) => handleBirthChange(selectedYear, e.target.value, selectedDay)}
-              aria-label={t.monthAria}
-            >
-              <option value="">{t.monthPlaceholder}</option>
-              {MONTHS.map((m) => (
-                <option key={m} value={m}>
-                  {t.formatMonthOption(m)}
-                </option>
-              ))}
-            </select>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--cypress-deep)' }}>
+                {t.genderLabel}
+              </label>
+              <div className="gender-pill-group" role="group" aria-label={t.genderAria}>
+                <button
+                  type="button"
+                  className={`gender-pill-btn ${user.gender !== '여성' ? 'active' : ''}`}
+                  onClick={() => onChangeUser({ ...user, gender: '남성' })}
+                >
+                  {t.genderMale}
+                </button>
+                <button
+                  type="button"
+                  className={`gender-pill-btn ${user.gender === '여성' ? 'active' : ''}`}
+                  onClick={() => onChangeUser({ ...user, gender: '여성' })}
+                >
+                  {t.genderFemale}
+                </button>
+              </div>
+            </div>
 
-            <select
-              className="input-field birth-select"
-              value={selectedDay}
-              onChange={(e) => handleBirthChange(selectedYear, selectedMonth, e.target.value)}
-              aria-label={t.dayAria}
-            >
-              <option value="">{t.dayPlaceholder}</option>
-              {days.map((d) => (
-                <option key={d} value={d}>
-                  {t.formatDayOption(d)}
-                </option>
-              ))}
-            </select>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <label style={{ fontSize: 12, fontWeight: 700, color: 'var(--cypress-deep)' }}>
+                {t.birthDateLabel}
+              </label>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '1.35fr 1fr 1fr',
+                  gap: 7,
+                  width: '100%',
+                }}
+              >
+                <select
+                  className="input-field birth-select"
+                  value={selectedYear}
+                  onChange={(e) => handleBirthChange(e.target.value, selectedMonth, selectedDay)}
+                  aria-label={t.yearAria}
+                >
+                  <option value="">{t.yearPlaceholder}</option>
+                  {YEARS.map((y) => (
+                    <option key={y} value={y}>
+                      {t.formatYearOption(y)}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="input-field birth-select"
+                  value={selectedMonth}
+                  onChange={(e) => handleBirthChange(selectedYear, e.target.value, selectedDay)}
+                  aria-label={t.monthAria}
+                >
+                  <option value="">{t.monthPlaceholder}</option>
+                  {MONTHS.map((m) => (
+                    <option key={m} value={m}>
+                      {t.formatMonthOption(m)}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  className="input-field birth-select"
+                  value={selectedDay}
+                  onChange={(e) => handleBirthChange(selectedYear, selectedMonth, e.target.value)}
+                  aria-label={t.dayAria}
+                >
+                  <option value="">{t.dayPlaceholder}</option>
+                  {days.map((d) => (
+                    <option key={d} value={d}>
+                      {t.formatDayOption(d)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
 
         {validationMessage && (
           <div
@@ -316,44 +458,54 @@ export const LandingView: React.FC<LandingViewProps> = ({
               display: 'flex',
               alignItems: 'center',
               gap: 6,
-              background: 'rgba(184, 83, 63, 0.12)',
-              border: '1px solid rgba(184, 83, 63, 0.36)',
+              background: 'rgba(198, 93, 59, 0.1)',
+              border: '1px solid rgba(198, 93, 59, 0.34)',
               borderRadius: 12,
-              padding: '10px 12px',
-              fontSize: 13,
-              color: '#8f3929',
-              fontWeight: 500,
+              padding: '9px 11px',
+              fontSize: 12.5,
+              color: '#9c3d22',
+              fontWeight: 600,
             }}
           >
-            <AlertCircle size={16} style={{ flexShrink: 0 }} />
+            <AlertCircle size={15} style={{ flexShrink: 0 }} />
             <span>{validationMessage}</span>
           </div>
         )}
 
         {photoError && (
-          <p
-            style={{
-              margin: 0,
-              fontSize: 12.5,
-              color: '#8f3929',
-              textAlign: 'center',
-              fontWeight: 500,
-            }}
-          >
+          <p style={{ margin: 0, fontSize: 12.2, color: '#9c3d22', textAlign: 'center', fontWeight: 600 }}>
             {photoError}
           </p>
         )}
+      </section>
 
-        {/* 메인 카메라 얼굴 스캔 버튼 */}
+      {/* 4. 가로형 마음 거울 스캔 런처 섹션 */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 2 }}>
+          <Sparkles size={14} color="#d4821a" />
+          <strong style={{ fontSize: 13.5, fontFamily: 'var(--font-serif)', color: 'var(--cypress-deep)' }}>
+            {t.homeStartSectionTitle}
+          </strong>
+        </div>
+
         <button
           type="button"
-          className="btn-temple"
+          className="scan-launcher-hero"
           onClick={() => validateAndProceed(onStartCamera)}
           disabled={isPhotoAnalyzing}
-          style={{ marginTop: 4, fontSize: lang === 'ko' ? 16 : 14.5, padding: '15px 14px' }}
         >
-          <Camera size={20} style={{ flexShrink: 0 }} />
-          <span>{t.btnStartScan}</span>
+          <div className="scan-launcher-emblem">
+            <Camera size={24} color="#ffffff" />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <strong style={{ display: 'block', fontSize: 15.5, lineHeight: 1.3 }}>
+              {t.btnStartScan}
+            </strong>
+            <span style={{ display: 'block', fontSize: 11.8, color: '#fff3dc', marginTop: 3, lineHeight: 1.35 }}>
+              {t.homeCameraCardSub}
+            </span>
+          </div>
+          <ChevronRight size={20} color="#fff3dc" style={{ flexShrink: 0 }} />
         </button>
 
         <input
@@ -364,56 +516,69 @@ export const LandingView: React.FC<LandingViewProps> = ({
           style={{ display: 'none' }}
         />
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+        <div className="scan-sub-grid">
           <button
             type="button"
-            className="btn-gold-outline"
+            className="scan-sub-card"
             onClick={() => validateAndProceed(() => fileInputRef.current?.click())}
             disabled={isPhotoAnalyzing}
-            style={{ padding: '12px 8px', fontSize: 13, lineHeight: 1.25 }}
           >
-            <ImagePlus size={16} style={{ flexShrink: 0 }} />
+            <ImagePlus size={16} color="#d4821a" style={{ flexShrink: 0 }} />
             <span>{isPhotoAnalyzing ? t.btnAnalyzing : t.btnUploadPhoto}</span>
           </button>
 
           <button
             type="button"
-            className="btn-ghost"
+            className="scan-sub-card"
             onClick={() => validateAndProceed(onNoScan)}
             disabled={isPhotoAnalyzing}
-            style={{ padding: '12px 8px', fontSize: 13, lineHeight: 1.25 }}
           >
-            <BookOpen size={15} style={{ flexShrink: 0 }} />
+            <BookOpen size={16} color="#1d473c" style={{ flexShrink: 0 }} />
             <span>{t.btnNoScan}</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* 하단 보안 안내 */}
+      {/* 5. 즉석 사찰 종소리(싱잉볼 · 목탁) 미니 바 */}
+      <section className="quick-sound-bar">
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--cypress-deep)' }}>
+          <Volume2 size={15} color="#c65d3b" />
+          <span>{t.homeSoundBarTitle}</span>
+        </div>
+        <div style={{ display: 'inline-flex', gap: 6 }}>
+          <button
+            type="button"
+            className="sound-chip-btn"
+            onClick={() => playSingingBowl(4.6, 216)}
+          >
+            🔔 {t.meditationBtnBowl}
+          </button>
+          <button
+            type="button"
+            className="sound-chip-btn"
+            onClick={() => playMoktak(1.0)}
+          >
+            🪵 {t.meditationBtnMoktak}
+          </button>
+        </div>
+      </section>
+
+      {/* 6. 개인정보 기기 내 안전 처리 안내 */}
       <div
         style={{
-          fontSize: 11.6,
-          lineHeight: 1.55,
+          fontSize: 11.2,
+          lineHeight: 1.5,
           color: 'var(--text-muted)',
           textAlign: 'center',
-          marginTop: 'auto',
-          paddingTop: 8,
-          paddingBottom: 4,
+          paddingTop: 2,
         }}
       >
-        <div>
-          <ShieldCheck
-            size={14}
-            color="#296254"
-            style={{
-              display: 'inline-block',
-              verticalAlign: '-2.5px',
-              marginRight: 5,
-            }}
-          />
-          <span>{t.privacyLine1}</span>
-        </div>
-        <div>{t.privacyLine2}</div>
+        <ShieldCheck
+          size={13}
+          color="#1d473c"
+          style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 4 }}
+        />
+        <span>{t.privacyLine1}</span>
       </div>
     </main>
   );

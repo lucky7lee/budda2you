@@ -73,6 +73,20 @@ export function completeTodayMerit(todayIso: string): PracticeProgress {
   return updated;
 }
 
+export function rollOneMalaBead(): PracticeProgress {
+  const cur = loadPracticeProgress();
+  const updated: PracticeProgress = {
+    ...cur,
+    totalBeads: cur.totalBeads + 1,
+  };
+  try {
+    localStorage.setItem(PRACTICE_KEY, JSON.stringify(updated));
+  } catch {
+    // ignore
+  }
+  return updated;
+}
+
 export function getLotusStage(totalBeads: number): {
   stage: number; // 1..5
   emoji: string;

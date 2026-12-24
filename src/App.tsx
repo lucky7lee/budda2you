@@ -1,5 +1,14 @@
-import { useMemo, useState, useCallback, useEffect } from 'react';
-import { Settings } from 'lucide-react';
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import {
+  Settings,
+  Globe,
+  ChevronDown,
+  Home,
+  ScanFace,
+  Sparkles,
+  CalendarDays,
+  Check,
+} from 'lucide-react';
 import {
   AppSettings,
   DharmaResultData,
@@ -28,17 +37,29 @@ import {
 import {
   completeTodayMerit,
   loadPracticeProgress,
+  rollOneMalaBead,
 } from './lib/practiceStorage';
 import { LandingView } from './components/LandingView';
 import { CameraScanner } from './components/CameraScanner';
 import { DharmaResult } from './components/DharmaResult';
+import { PracticeHubView } from './components/PracticeHubView';
+import { CalendarHubView } from './components/CalendarHubView';
 import { SettingsModal } from './components/SettingsModal';
 import { LotusEmblem } from './components/LotusEmblem';
 
+type AppTab = 'home' | 'scan' | 'practice' | 'calendar';
 type AppStep = 'landing' | 'scanning' | 'generating' | 'result';
 
 const SETTINGS_KEY = 'budda2you_settings_v1';
 const USER_PROFILE_KEY = 'budda2you_user_profile_v1';
+
+const LANG_FULL_NAMES: Record<LanguageCode, string> = {
+  ko: '한국어',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  ru: 'Русский',
+};
 
 function loadSettings(): AppSettings {
   try {
@@ -105,25 +126,43 @@ export default function App() {
   const myeongri = useMemo(() => getMyeongriDay(new Date(), lang), [lang]);
   const lunar = useMemo(() => getLunarDayInfo(new Date(), lang), [lang]);
 
+  const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [step, setStep] = useState<AppStep>('landing');
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
   const [user, setUser] = useState<UserProfile>(() => loadUserProfile());
   const [practice, setPractice] = useState<PracticeProgress>(() => loadPracticeProgress());
   const [showSettings, setShowSettings] = useState(false);
+  const [showLangMenu, setShowLangMenu] = useState(false);
+  const [forceExpandProfile, setForceExpandProfile] = useState(false);
 
   const [activeScanMode, setActiveScanMode] = useState<'camera' | 'photo' | 'no-scan'>('camera');
   const [result, setResult] = useState<DharmaResultData | null>(null);
   const [isPhotoAnalyzing, setIsPhotoAnalyzing] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
 
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     document.title = UI_TEXT[lang].appTitle;
   }, [lang]);
 
+  // 언어 팝오버 바깥 클릭 시 닫기
+  useEffect(() => {
+    if (!showLangMenu) return;
+    const onDown = (e: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setShowLangMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    return () => document.removeEventListener('mousedown', onDown);
+  }, [showLangMenu]);
+
   const handleLangChange = (nextLang: LanguageCode) => {
     setLang(nextLang);
     saveLanguage(nextLang);
+    setShowLangMenu(false);
     setPhotoError(null);
 
     if (step === 'result' && result) {
@@ -163,8 +202,14 @@ export default function App() {
     setPractice(updated);
   }, [myeongri.isoDate]);
 
+  const handleRollBead = useCallback(() => {
+    const updated = rollOneMalaBead();
+    setPractice(updated);
+  }, []);
+
   const runDharmaGeneration = useCallback(
     async (metrics: FaceMetrics, scanMode: 'camera' | 'photo' | 'no-scan') => {
+      setActiveTab('scan');
       setActiveScanMode(scanMode);
       setStep('generating');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -209,6 +254,7 @@ export default function App() {
 
         if (!detected.faceLandmarks || detected.faceLandmarks.length === 0) {
           setPhotoError(curT.errPhotoNoFace);
+          setActiveTab('home');
           setStep('landing');
           return;
         }
@@ -224,6 +270,7 @@ export default function App() {
         await runDharmaGeneration(metrics, 'photo');
       } catch (err) {
         setPhotoError(err instanceof Error ? err.message : curT.errPhotoAnalyze);
+        setActiveTab('home');
         setStep('landing');
       } finally {
         setIsPhotoAnalyzing(false);
@@ -238,96 +285,132 @@ export default function App() {
     void runDharmaGeneration(noScanMetrics, 'no-scan');
   }, [runDharmaGeneration]);
 
+  const handleTabSelect = (tab: AppTab) => {
+    setPhotoError(null);
+    setForceExpandProfile(false);
+    if (tab === 'home') {
+      setActiveTab('home');
+      setStep('landing');
+      return;
+    }
+    if (tab === 'practice') {
+      setActiveTab('practice');
+      setStep('landing');
+      return;
+    }
+    if (tab === 'calendar') {
+      setActiveTab('calendar');
+      setStep('landing');
+      return;
+    }
+    if (tab === 'scan') {
+      if (result) {
+        setActiveTab('scan');
+        setStep('result');
+      } else if (user.name.trim() && user.birthDate) {
+        setActiveTab('scan');
+        setStep('scanning');
+      } else {
+        setActiveTab('home');
+        setStep('landing');
+        setForceExpandProfile(true);
+      }
+    }
+  };
+
   useEffect(() => {
     window.scrollTo({ top: 0 });
-  }, [step]);
+  }, [step, activeTab]);
+
+  const currentLangShort =
+    LANGUAGE_OPTIONS.find((opt) => opt.code === lang)?.label || '한글';
+  const hideBottomNav = step === 'scanning' || step === 'generating';
 
   return (
-    <div className="app-shell">
-      <header className="top-bar">
+    <div className={`app-shell ${hideBottomNav ? 'no-bottom-nav' : ''}`}>
+      {/* 에디토리얼 산사 상단 헤더 (글로브 언어 선택 드롭다운 + 스택 브랜드) */}
+      <header className="sanctuary-topbar">
         <button
           type="button"
-          className="brand-pill"
-          onClick={() => {
-            setPhotoError(null);
-            setStep('landing');
-          }}
+          className="brand-stack-btn"
+          onClick={() => handleTabSelect('home')}
         >
-          <LotusEmblem size={22} />
-          <span className="brand-pill-text">{t.appShortTitle}</span>
+          <LotusEmblem size={32} />
+          <span className="brand-stack-text">
+            <span className="brand-main-name">{t.appBrandName}</span>
+            <span className="brand-sub-tag">{t.appTagline}</span>
+          </span>
         </button>
 
-        <div className="top-bar-actions">
-          <div className="lang-btn-group" role="group" aria-label={t.languageAria}>
-            {LANGUAGE_OPTIONS.map((opt) => {
-              const isActive = lang === opt.code;
-              return (
-                <button
-                  key={opt.code}
-                  type="button"
-                  className={`lang-btn ${isActive ? 'active' : ''}`}
-                  onClick={() => handleLangChange(opt.code)}
-                  aria-pressed={isActive}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
+        <div className="topbar-right" ref={langMenuRef}>
+          <button
+            type="button"
+            className="lang-dropdown-btn"
+            onClick={() => setShowLangMenu((prev) => !prev)}
+            aria-label={t.languageAria}
+            aria-expanded={showLangMenu}
+          >
+            <Globe size={14} color="#1d473c" />
+            <span>{currentLangShort}</span>
+            <ChevronDown size={13} color="#768881" />
+          </button>
+
+          {showLangMenu && (
+            <div className="lang-popover" role="menu">
+              {LANGUAGE_OPTIONS.map((opt) => {
+                const isActive = lang === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    role="menuitem"
+                    className={`lang-popover-item ${isActive ? 'active' : ''}`}
+                    onClick={() => handleLangChange(opt.code)}
+                  >
+                    <span>{LANG_FULL_NAMES[opt.code]}</span>
+                    {isActive && <Check size={14} />}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <button
             type="button"
-            className="icon-btn top-settings-btn"
+            className="icon-btn"
             onClick={() => setShowSettings(true)}
             aria-label={t.settingsAria}
             title={t.settingsAria}
           >
-            <Settings size={17} />
+            <Settings size={16} />
           </button>
         </div>
       </header>
 
-      {step === 'landing' && (
-        <LandingView
-          lang={lang}
-          myeongri={myeongri}
-          lunar={lunar}
-          practice={practice}
-          user={user}
-          onChangeUser={handleUserChange}
-          onStartCamera={() => {
-            setPhotoError(null);
-            setStep('scanning');
-          }}
-          onUploadPhoto={handleUploadPhoto}
-          onNoScan={handleNoScan}
-          isPhotoAnalyzing={isPhotoAnalyzing}
-          photoError={photoError}
-        />
-      )}
-
-      {step === 'scanning' && (
+      {/* 메인 콘텐츠 영역 */}
+      {step === 'scanning' ? (
         <CameraScanner
           lang={lang}
           userName={user.name}
           onComplete={handleCameraComplete}
-          onCancel={() => setStep('landing')}
+          onCancel={() => {
+            setActiveTab('home');
+            setStep('landing');
+          }}
           onUploadPhoto={handleUploadPhoto}
           onTryDemo={handleNoScan}
         />
-      )}
-
-      {step === 'generating' && (
+      ) : step === 'generating' ? (
         <main className="analyzing-view">
           <div className="spinner-dharma">
-            <LotusEmblem size={30} />
+            <LotusEmblem size={32} />
           </div>
           <div>
             <h2
               style={{
                 fontFamily: 'var(--font-serif)',
                 fontSize: 20,
-                color: 'var(--jade-deep)',
+                color: 'var(--cypress-deep)',
                 margin: '0 0 8px',
                 lineHeight: 1.38,
               }}
@@ -350,17 +433,88 @@ export default function App() {
             </p>
           </div>
         </main>
-      )}
-
-      {step === 'result' && result && (
+      ) : step === 'result' && result ? (
         <DharmaResult
           lang={lang}
           result={result}
           practice={practice}
           onCompleteMerit={handleCompleteMerit}
           onRescan={() => (activeScanMode === 'no-scan' ? handleNoScan() : setStep('scanning'))}
-          onGoHome={() => setStep('landing')}
+          onGoHome={() => handleTabSelect('home')}
         />
+      ) : activeTab === 'practice' ? (
+        <PracticeHubView
+          lang={lang}
+          lunar={lunar}
+          practice={practice}
+          onRollBead={handleRollBead}
+        />
+      ) : activeTab === 'calendar' ? (
+        <CalendarHubView lang={lang} myeongri={myeongri} lunar={lunar} />
+      ) : (
+        <LandingView
+          lang={lang}
+          myeongri={myeongri}
+          lunar={lunar}
+          practice={practice}
+          user={user}
+          onChangeUser={handleUserChange}
+          onStartCamera={() => {
+            setPhotoError(null);
+            setActiveTab('scan');
+            setStep('scanning');
+          }}
+          onUploadPhoto={handleUploadPhoto}
+          onNoScan={handleNoScan}
+          onOpenPracticeTab={() => handleTabSelect('practice')}
+          onOpenCalendarTab={() => handleTabSelect('calendar')}
+          isPhotoAnalyzing={isPhotoAnalyzing}
+          photoError={photoError}
+          forceExpandProfile={forceExpandProfile}
+        />
+      )}
+
+      {/* 플로팅 4탭 산사 하단 네비게이션 */}
+      {!hideBottomNav && (
+        <nav className="bottom-nav-wrap" aria-label="Main navigation">
+          <div className="bottom-nav">
+            <button
+              type="button"
+              className={`bottom-nav-item ${activeTab === 'home' && step === 'landing' ? 'active' : ''}`}
+              onClick={() => handleTabSelect('home')}
+            >
+              <Home size={19} />
+              <span>{t.tabHome}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`bottom-nav-item ${activeTab === 'scan' || step === 'result' ? 'active' : ''}`}
+              onClick={() => handleTabSelect('scan')}
+            >
+              <ScanFace size={19} />
+              <span>{t.tabScan}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`bottom-nav-item ${activeTab === 'practice' && step === 'landing' ? 'active' : ''}`}
+              onClick={() => handleTabSelect('practice')}
+            >
+              <Sparkles size={19} />
+              <span>{t.tabPractice}</span>
+            </button>
+
+            <button
+              type="button"
+              className={`bottom-nav-item ${activeTab === 'calendar' && step === 'landing' ? 'active' : ''}`}
+              onClick={() => handleTabSelect('calendar')}
+            >
+              <CalendarDays size={19} />
+              <span>{t.tabCalendar}</span>
+            </button>
+          </div>
+        </nav>
       )}
 
       {showSettings && (

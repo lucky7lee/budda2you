@@ -1,18 +1,24 @@
 {
   "name": "데이붓다2U · 오늘 부처님 말씀",
   "short_name": "데이붓다2U",
-  "description": "내 마음의 거울을 비추는 일상 수행 — 얼굴 스캔으로 만나는 오늘의 법구, 화두, 공덕 미션과 1분 명상",
+  "description": "산사의 고요함 속에서 만나는 매일의 마음 거울 — 얼굴 스캔 법구, 화두, 108 디지털 염주, 음력 재일과 싱잉볼 명상",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f6f1e6",
-  "theme_color": "#f6f1e6",
+  "background_color": "#eef2ed",
+  "theme_color": "#1a3d33",
   "icons": [
     {
       "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    },
+    {
+      "src": "./store-assets/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
